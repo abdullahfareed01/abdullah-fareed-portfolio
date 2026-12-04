@@ -1,8 +1,12 @@
 import DigitalTwinChat from "./components/DigitalTwinChat";
 import MobileNav from "./components/MobileNav";
+import Motion from "./components/Motion";
+import Cursor from "./components/Cursor";
+import Preloader from "./components/Preloader";
+import NeuralField from "./components/NeuralField";
+import { identity, learning, projects, skillGroups, timeline, type Project } from "./data/profile";
 
-const linkedin = "https://www.linkedin.com/in/abdullahfareedeng";
-const email = "mailto:abdullahfareedssuet@gmail.com";
+const email = `mailto:${identity.email}`;
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -12,475 +16,292 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-function SectionLabel({
-  number,
-  children,
-}: {
-  number: string;
-  children: React.ReactNode;
-}) {
+function SectionLabel({ number, children }: { number: string; children: React.ReactNode }) {
   return (
-    <div className="section-label">
+    <div className="section-label" data-reveal>
       <span className="section-label-number">{number}</span>
       <span>{children}</span>
     </div>
   );
 }
 
+const marqueeItems = ["LLM APPLICATIONS", "TOOL CALLING", "AUTONOMOUS AGENTS", "PYTHON", "TYPESCRIPT", "NEXT.JS", "SUPABASE", "OPENROUTER", "PROMPT ENGINEERING"];
+
+function ProjectVisual({ slug }: { slug: Project["slug"] }) {
+  switch (slug) {
+    case "beats-and-cuts":
+      return (
+        <div className="viz viz-salon" aria-hidden="true">
+          <div className="viz-bar"><i /><i /><i /><span>beats-and-cuts / chat</span></div>
+          <div className="bubble b-user">Any slot for a fade on Friday?</div>
+          <div className="bubble b-bot">Friday 4:30 PM is open with Ali. Book it?</div>
+          <div className="bubble b-user">Yes please</div>
+          <div className="bubble b-bot b-ok">Confirmed ✓ See you Friday, 4:30 PM</div>
+          <div className="slots">
+            {["10:00", "11:30", "1:00", "2:30", "4:30", "6:00"].map((s, i) => (
+              <span key={s} className={i === 4 ? "hot" : i % 3 === 1 ? "taken" : ""}>{s}</span>
+            ))}
+          </div>
+        </div>
+      );
+    case "maze-agent":
+      return (
+        <div className="viz viz-maze" aria-hidden="true">
+          <svg viewBox="0 0 320 240">
+            <g className="walls">
+              <path d="M20 20H300V220H20Z" />
+              <path d="M20 60H220M260 60H300M60 100H300M20 140H240M60 180H300M100 60V100M180 100V140M60 140V180M240 140V180" />
+            </g>
+            <path className="trail" d="M40 40H240V80H80V120H260V160H40V200H280" />
+            <circle className="agent" r="6">
+              <animateMotion dur="7s" repeatCount="indefinite" path="M40 40H240V80H80V120H260V160H40V200H280" />
+            </circle>
+            <text x="268" y="214" className="exit">EXIT</text>
+          </svg>
+          <div className="viz-log">
+            <span>observe → room 07</span>
+            <span>decide → open_webpage(east)</span>
+            <span>evaluate → dead end, backtrack</span>
+          </div>
+        </div>
+      );
+    case "checkervia":
+      return (
+        <div className="viz viz-checkers" aria-hidden="true">
+          <div className="board">
+            {Array.from({ length: 64 }, (_, i) => {
+              const r = Math.floor(i / 8);
+              const c = i % 8;
+              const dark = (r + c) % 2 === 1;
+              const piece = dark && (r < 3 ? "a" : r > 4 ? "b" : "");
+              return (
+                <span key={i} className={dark ? "dark" : ""}>
+                  {piece && <i className={`pc pc-${piece}${i === 41 ? " move" : ""}`} />}
+                </span>
+              );
+            })}
+          </div>
+          <div className="viz-chip">DEPTH 6 · TOP 3 MOVES</div>
+        </div>
+      );
+    case "neighbour-alerts":
+      return (
+        <div className="viz viz-map" aria-hidden="true">
+          <svg viewBox="0 0 320 240">
+            <g className="roads"><path d="M0 70C90 60 150 110 320 80" /><path d="M60 0C80 90 130 160 120 240" /><path d="M210 0C200 80 250 150 300 240" /></g>
+            <path className="route" d="M60 200C100 150 130 120 190 110S270 70 290 40" />
+          </svg>
+          <span className="pin p1" /><span className="pin p2" /><span className="pin p3" />
+          <div className="viz-chip">3 INCIDENTS NEARBY</div>
+        </div>
+      );
+    default:
+      return (
+        <div className="viz viz-arena" aria-hidden="true">
+          <div className="arena-head"><span>GROUND A</span><span>GROUND B</span><span>GROUND C</span></div>
+          <div className="arena-grid">
+            {Array.from({ length: 18 }, (_, i) => (
+              <span key={i} className={[2, 5, 6, 11, 13].includes(i) ? "taken" : i === 8 ? "hot" : ""} />
+            ))}
+          </div>
+          <div className="viz-chip">PAYMENT VERIFIED · JAZZCASH</div>
+        </div>
+      );
+  }
+}
+
 export default function Home() {
   return (
     <main id="top">
+      <Preloader />
+      <Cursor />
+      <Motion />
+      <div className="grain" aria-hidden="true" />
+
       <header className="site-header">
         <div className="shell header-inner">
-          <a
-            href="#top"
-            className="brand"
-            aria-label="Abdullah Fareed, back to top"
-          >
-            <span className="brand-mark">
-              AF<span>.</span>
-            </span>
-            <span className="brand-divider" />
-            <span className="brand-name">
-              ABDULLAH
-              <br />
-              FAREED
-            </span>
+          <a href="#top" className="brand" aria-label="Abdullah Fareed, back to top">
+            <span className="brand-mark">AF<span>.</span></span>
+            <span className="brand-name">ABDULLAH<br />FAREED</span>
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#about">About</a>
+            <a href="#work">Work</a>
+            <a href="#loop">Agents</a>
+            <a href="#stack">Stack</a>
             <a href="#journey">Journey</a>
-            <a href="#work">Selected work</a>
-            <a href="#portfolio">Portfolio</a>
           </nav>
-          <a className="header-contact" href={email}>
-            Let&apos;s connect <Arrow diagonal />
+          <a className="header-contact" href="#contact" data-magnetic>
+            Let&apos;s talk <Arrow diagonal />
           </a>
           <MobileNav />
         </div>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-grid" aria-hidden="true" />
-        <div className="shell hero-content">
-          <div className="hero-copy">
-            <div className="eyebrow hero-eyebrow">
-              <span className="live-dot" /> AI ENGINEER{" "}
-              <span className="eyebrow-slash">/</span> KARACHI, PK
-            </div>
-            <h1 id="hero-title">
-              Digital thinking.
-              <br />
-              <span>Human impact.</span>
-            </h1>
-            <p className="hero-lede">
-              I&apos;m Abdullah Fareed. I build considered interfaces and
-              explore how emerging technology can make everyday experiences
-              better.
+        <NeuralField />
+        <div className="hero-vignette" aria-hidden="true" />
+        <div className="shell hero-inner">
+          <div className="hero-status" data-hero-in>
+            <span className="live-dot" /> OPEN TO JUNIOR AI ENGINEER ROLES <span className="eyebrow-slash">/</span> KARACHI, PK
+          </div>
+          <h1 id="hero-title" data-split="hero">
+            I build agents<br />that think, act<br /><em>and ship.</em>
+          </h1>
+          <div className="hero-foot">
+            <p className="hero-lede" data-hero-in>
+              I&apos;m Abdullah Fareed, an AI Engineer and Software Developer. I turn language models into
+              software that does things: tool-calling agents, LLM-powered products and deployed prototypes.
             </p>
-            <div className="hero-actions">
-              <a href="#work" className="button button-primary">
-                Explore my work <Arrow diagonal />
-              </a>
-              <a href="#about" className="text-link">
-                Get to know me <Arrow />
-              </a>
+            <div className="hero-actions" data-hero-in>
+              <a href="#work" className="button button-primary" data-magnetic>See the work <Arrow diagonal /></a>
+              <a href={identity.resume} className="text-link" download>Résumé <Arrow /></a>
+            </div>
+            <div className="hero-term" data-hero-in aria-hidden="true">
+              <span><b>$</b> agent.run(&quot;find the exit&quot;)</span>
+              <span className="t2">observe → decide → act → evaluate</span>
+              <span className="t3">✓ exit found · 14 steps · 2 backtracks</span>
             </div>
           </div>
-          <div
-            className="hero-art"
-            aria-label="Abstract graphic representing design and engineering"
-          >
-            <div className="art-corner art-corner-tl" />
-            <div className="art-corner art-corner-br" />
-            <div className="art-topline">
-              <span>DESIGN × ENGINEERING</span>
-              <span>001 / AF</span>
+          <div className="hero-scroll" data-hero-in aria-hidden="true">SCROLL <i /></div>
+        </div>
+      </section>
+
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map((n) => (
+            <div className="marquee-group" key={n}>
+              {marqueeItems.map((item) => (
+                <span key={item}>{item}<i>✦</i></span>
+              ))}
             </div>
-            <div className="art-rings">
-              <div className="ring ring-one" />
-              <div className="ring ring-two" />
-              <div className="ring ring-three" />
-              <div className="ring-cross ring-cross-h" />
-              <div className="ring-cross ring-cross-v" />
-              <div className="ring-core">
-                A<span>F</span>
-                <i>.</i>
-              </div>
-              <span className="orbit-point orbit-point-one" />
-              <span className="orbit-point orbit-point-two" />
-            </div>
-            <div className="art-bottomline">
-              <span>CURIOUS BY DEFAULT</span>
-              <span>37° N / WHAT&apos;S NEXT →</span>
-            </div>
-          </div>
-          <div className="hero-bottom">
-            <span>
-              SOFTWARE ENGINEERING STUDENT
-              <br />
-              SIR SYED UNIVERSITY
-            </span>
-            <span className="hero-scroll">
-              SCROLL TO EXPLORE <span aria-hidden="true">↓</span>
-            </span>
-            <span>
-              AVAILABLE FOR INTERNSHIP
-              <br />
-              OPPORTUNITIES
-            </span>
+          ))}
+        </div>
+      </div>
+
+      <section id="about" className="about section-pad">
+        <div className="shell">
+          <SectionLabel number="01">MANIFESTO</SectionLabel>
+          <p className="manifesto" data-words>
+            I&apos;m an AI engineer who ships. I build agents that call tools, recover from dead ends and explain their
+            moves, then wrap them in products people actually book, play and use. Next.js and React are how I deliver;
+            the intelligence is what I&apos;m chasing.
+          </p>
+          <div className="about-facts">
+            <div data-reveal><strong><span data-count="5">5</span></strong><span>Projects built</span></div>
+            <div data-reveal data-delay="0.08"><strong><span data-count="4">4</span></strong><span>Deployed live</span></div>
+            <div data-reveal data-delay="0.16"><strong><span data-count="3">3</span></strong><span>Products with LLMs</span></div>
+            <div data-reveal data-delay="0.24"><strong>2026</strong><span>BSSE graduate</span></div>
           </div>
         </div>
       </section>
 
-      <section id="about" className="about section-pad">
+      <section id="work" className="work" aria-labelledby="work-title">
+        <div className="work-pin">
+          <div className="shell work-head">
+            <div>
+              <SectionLabel number="02">SELECTED WORK</SectionLabel>
+              <h2 id="work-title" data-split>Things I&apos;ve <em>built.</em></h2>
+            </div>
+            <div className="work-meta">
+              <span className="work-counter"><b>01</b> / 05</span>
+              <span className="work-progress"><i /></span>
+              <span className="work-hint">SCROLL →</span>
+            </div>
+          </div>
+          <div className="work-track">
+            {projects.map((p, i) => (
+              <article className="panel" key={p.slug} data-cursor={p.link ? "OPEN" : ""}>
+                <div className="panel-text">
+                  <span className="panel-index">{String(i + 1).padStart(2, "0")} / 05 · {p.kind.toUpperCase()}</span>
+                  <h3>{p.name}</h3>
+                  <p className="panel-tagline">{p.tagline}</p>
+                  <ul>{p.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+                  <div className="tag-list">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
+                  {p.link ? (
+                    <a href={p.link.href} className="button button-primary" target="_blank" rel="noreferrer">
+                      {p.slug === "maze-agent" ? "View on GitHub" : "Visit live site"} <Arrow diagonal />
+                    </a>
+                  ) : (
+                    <span className="private-note">PRIVATE BUILD · NO PUBLIC LINK</span>
+                  )}
+                </div>
+                <div className="panel-visual"><ProjectVisual slug={p.slug} /></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="loop" className="loop" aria-labelledby="loop-title">
+        <div className="loop-pin shell">
+          <div className="loop-left">
+            <SectionLabel number="03">HOW I THINK ABOUT AGENTS</SectionLabel>
+            <h2 id="loop-title" data-split>Observe. Decide.<br /><em>Act. Evaluate.</em></h2>
+            <ol className="loop-steps">
+              {[
+                ["Observe", "Read the current state: the room, the board, the user's message."],
+                ["Decide", "Let the model reason over its options and pick a tool to call."],
+                ["Act", "Execute the tool for real: open a page, make a move, write to the database."],
+                ["Evaluate", "Check the result, track steps and tokens, backtrack if it was a dead end."],
+              ].map(([t, d], i) => (
+                <li className="loop-step" key={t}>
+                  <span>0{i + 1}</span>
+                  <div><h3>{t}</h3><p>{d}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="loop-right" aria-hidden="true">
+            <div className="loop-diagram">
+              <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" className="ring-a" /><circle cx="100" cy="100" r="58" className="ring-b" /></svg>
+              <span className="loop-core">AF<i>.</i></span>
+              {["Observe", "Decide", "Act", "Evaluate"].map((n, i) => (
+                <span key={n} className={`loop-node n${i}`}>{n}</span>
+              ))}
+            </div>
+            <div className="term">
+              <div className="viz-bar"><i /><i /><i /><span>maze-agent / run-042</span></div>
+              <div className="term-line" data-step="0"><b>observe</b> room=07 exits=[north, east] visited=6</div>
+              <div className="term-line" data-step="1"><b>decide</b> east looks unexplored, prefer it</div>
+              <div className="term-line" data-step="2"><b>act</b> open_webpage(&quot;/room/08&quot;)</div>
+              <div className="term-line" data-step="3"><b>evaluate</b> dead end → backtrack · tokens=1,840</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack" className="stack section-pad">
         <div className="shell">
-          <SectionLabel number="01">THE PERSON BEHIND THE PIXELS</SectionLabel>
-          <div className="about-layout">
-            <div className="about-heading">
-              <h2>
-                Curiosity is
-                <br />
-                my{" "}
-                <em>
-                  operating
-                  <br />
-                  system.
-                </em>
-              </h2>
-              <div className="heading-rule">
-                <span>AF / 2026</span>
-                <span>↗</span>
+          <SectionLabel number="04">TOOLKIT</SectionLabel>
+          <h2 className="stack-title" data-split>The tools. <em>The mindset.</em></h2>
+          <div className="stack-grid">
+            {skillGroups.map((g, i) => (
+              <div className="stack-card" key={g.label} data-reveal data-delay={String((i % 3) * 0.08)}>
+                <span>0{i + 1}</span>
+                <h3>{g.label}</h3>
+                <ul>{g.items.map((s) => <li key={s}>{s}</li>)}</ul>
               </div>
-            </div>
-            <div className="about-body">
-              <p className="intro-paragraph">
-                I&apos;m an AI Engineer and Developer passionate about building
-                intelligent applications and innovative software solutions. I
-                enjoy turning ambitious ideas into practical, user-friendly
-                digital products.
-              </p>
-              <p>
-                My work lives at the intersection of clean design and thoughtful
-                engineering. I build responsive web applications with React.js
-                and modern frontend tools, with a focus on making experiences
-                feel intuitive from the first interaction.
-              </p>
-              <p>
-                I&apos;m also learning AI engineering and exploring how
-                intelligent systems can fit naturally into the products people
-                use every day.
-              </p>
-              <a
-                href={linkedin}
-                className="inline-link"
-                target="_blank"
-                rel="noreferrer"
-              >
-                More about me on LinkedIn <Arrow diagonal />
-              </a>
-            </div>
+            ))}
           </div>
-          <div className="about-facts">
-            <div>
-              <span className="fact-index">01 / BASE</span>
-              <strong>Karachi, Pakistan</strong>
-            </div>
-            <div>
-              <span className="fact-index">02 / FOCUS</span>
-              <strong>Frontend &amp; product thinking</strong>
-            </div>
-            <div>
-              <span className="fact-index">03 / NEXT</span>
-              <strong>AI-powered experiences</strong>
-            </div>
-          </div>
+          <p className="stack-note" data-reveal>
+            Currently studying: <strong>{learning.title}</strong> by {learning.by}. {learning.detail}
+          </p>
         </div>
       </section>
 
       <section id="journey" className="journey section-pad">
         <div className="shell">
-          <div className="section-top">
-            <SectionLabel number="02">THE JOURNEY SO FAR</SectionLabel>
-            <span className="section-aside">
-              LEARNING / BUILDING / EVOLVING
-            </span>
-          </div>
-          <div className="journey-intro">
-            <h2>
-              Always in
-              <br />
-              <span>motion.</span>
-            </h2>
-            <p>
-              A path shaped by engineering fundamentals, hands-on frontend work,
-              and a growing interest in what AI can make possible.
-            </p>
-          </div>
+          <SectionLabel number="05">THE JOURNEY</SectionLabel>
+          <h2 data-split>Always in <em>motion.</em></h2>
           <div className="timeline">
-            <article className="timeline-item">
-              <div className="timeline-marker">
-                <span>01</span>
-              </div>
-              <div className="timeline-meta">
-                2022 — 2026
-                <br />
-                FOUNDATION
-              </div>
-              <div className="timeline-content">
-                <h3>Software engineering</h3>
-                <p>
-                  Bachelor&apos;s degree at Sir Syed University of Engineering
-                  &amp; Technology, building the technical foundation behind my
-                  work.
-                </p>
-              </div>
-              <span className="timeline-glyph">↗</span>
-            </article>
-            <article className="timeline-item">
-              <div className="timeline-marker">
-                <span>02</span>
-              </div>
-              <div className="timeline-meta">
-                ONGOING
-                <br />
-                CRAFT
-              </div>
-              <div className="timeline-content">
-                <h3>Frontend development</h3>
-                <p>
-                  Developing responsive, user-focused web experiences with
-                  React.js, Tailwind CSS, Material UI, Firebase, and the MERN
-                  stack.
-                </p>
-              </div>
-              <span className="timeline-glyph">↗</span>
-            </article>
-            <article className="timeline-item">
-              <div className="timeline-marker">
-                <span>03</span>
-              </div>
-              <div className="timeline-meta">
-                FINAL YEAR
-                <br />
-                APPLICATION
-              </div>
-              <div className="timeline-content">
-                <h3>Neighbour Alerts</h3>
-                <p>
-                  Working on a community safety platform that brings
-                  location-based incident reporting and interactive mapping into
-                  one place.
-                </p>
-              </div>
-              <span className="timeline-glyph">↗</span>
-            </article>
-            <article className="timeline-item">
-              <div className="timeline-marker">
-                <span>04</span>
-              </div>
-              <div className="timeline-meta">
-                NOW
-                <br />
-                NEXT CHAPTER
-              </div>
-              <div className="timeline-content">
-                <h3>Exploring AI engineering</h3>
-                <p>
-                  Learning how to connect intelligent systems with modern web
-                  products while looking for an internship where I can
-                  contribute and grow.
-                </p>
-              </div>
-              <span className="timeline-glyph">↗</span>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="work" className="work section-pad">
-        <div className="shell">
-          <div className="section-top">
-            <SectionLabel number="03">SELECTED WORK</SectionLabel>
-            <span className="section-aside">ONE IDEA / REAL-WORLD PURPOSE</span>
-          </div>
-          <div className="work-intro">
-            <div>
-              <span className="project-count">
-                PROJECT 001 / IN DEVELOPMENT
-              </span>
-              <h2>
-                Neighbour
-                <br />
-                <em>Alerts.</em>
-              </h2>
-            </div>
-            <p>
-              A final-year project exploring a simpler way for neighbors to
-              share local safety information and stay aware of what&apos;s
-              happening around them.
-            </p>
-          </div>
-          <div className="project-display">
-            <div
-              className="project-visual"
-              aria-label="Illustrative interface concept for Neighbour Alerts"
-            >
-              <div className="map-grid" />
-              <div className="map-road road-one" />
-              <div className="map-road road-two" />
-              <div className="map-road road-three" />
-              <div className="map-ui map-ui-top">
-                <span className="map-logo">
-                  <span className="map-logo-dot" /> neighbour<span>alerts</span>
-                </span>
-                <span className="map-live">
-                  <i /> COMMUNITY VIEW
-                </span>
-              </div>
-              <div className="map-radar">
-                <div className="radar-rings" />
-                <div className="radar-core" />
-              </div>
-              <span className="map-pin pin-a">!</span>
-              <span className="map-pin pin-b">!</span>
-              <span className="map-pin pin-c">!</span>
-              <div className="map-card">
-                <span className="map-card-kicker">NEARBY ACTIVITY</span>
-                <strong>
-                  Know what&apos;s happening
-                  <br />
-                  around you.
-                </strong>
-                <span className="map-card-rule" />
-                <span className="map-card-footer">
-                  <span>
-                    <i /> Location-aware updates
-                  </span>
-                  <span>↗</span>
-                </span>
-              </div>
-              <span className="concept-note">
-                ILLUSTRATIVE CONCEPT / NOT A LIVE PRODUCT SCREEN
-              </span>
-            </div>
-            <div className="project-details">
-              <div>
-                <span className="detail-index">THE IDEA</span>
-                <p>
-                  Bring fragmented local safety information into one visual,
-                  community-driven experience.
-                </p>
-              </div>
-              <div>
-                <span className="detail-index">THE EXPERIENCE</span>
-                <p>
-                  Real-time incident reports and interactive maps designed to
-                  help people see and share nearby updates.
-                </p>
-              </div>
-              <div className="tag-list">
-                <span>WEB PLATFORM</span>
-                <span>COMMUNITY SAFETY</span>
-                <span>INTERACTIVE MAPPING</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="capabilities section-pad"
-        aria-labelledby="capabilities-title"
-      >
-        <div className="shell">
-          <SectionLabel number="04">HOW I BUILD</SectionLabel>
-          <div className="capabilities-layout">
-            <h2 id="capabilities-title">
-              The tools.
-              <br />
-              <em>The mindset.</em>
-            </h2>
-            <div className="capability-list">
-              <div>
-                <span>01</span>
-                <h3>Frontend craft</h3>
-                <p>
-                  React.js, responsive interfaces, Tailwind CSS, and Material
-                  UI.
-                </p>
-              </div>
-              <div>
-                <span>02</span>
-                <h3>Connected products</h3>
-                <p>
-                  Firebase, MERN stack, and thoughtful integration of real-world
-                  data.
-                </p>
-              </div>
-              <div>
-                <span>03</span>
-                <h3>What&apos;s next</h3>
-                <p>
-                  AI engineering and more useful, human-centered digital
-                  experiences.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="portfolio" className="portfolio section-pad">
-        <div className="shell">
-          <div className="section-top">
-            <SectionLabel number="05">PORTFOLIO</SectionLabel>
-            <span className="section-aside">A SPACE FOR WHAT&apos;S NEXT</span>
-          </div>
-          <div className="portfolio-layout">
-            <div>
-              <h2>
-                More work is
-                <br />
-                <em>on its way.</em>
-              </h2>
-              <p>
-                I&apos;m building this portfolio as I go. For now, explore
-                Neighbour Alerts and follow my journey on LinkedIn. This space
-                will grow with future projects.
-              </p>
-              <div className="portfolio-actions">
-                <a href="#work" className="button button-outline">
-                  View selected work <Arrow diagonal />
-                </a>
-                <a
-                  href={linkedin}
-                  className="text-link"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Follow along <Arrow diagonal />
-                </a>
-              </div>
-            </div>
-            <div className="portfolio-card">
-              <span className="portfolio-card-top">
-                AF / PROJECT ARCHIVE <span>↗</span>
-              </span>
-              <div className="portfolio-card-middle">
-                <span>01</span>
-                <span>02</span>
-                <span>03</span>
-              </div>
-              <strong>
-                WORK IN
-                <br />
-                PROGRESS<span>.</span>
-              </strong>
-              <span className="portfolio-card-bottom">
-                NEW PROJECTS WILL LIVE HERE <span>EST. 2026 →</span>
-              </span>
-            </div>
+            <span className="tl-line" aria-hidden="true"><i className="tl-fill" /></span>
+            {timeline.map((t) => (
+              <article className="tl-item" key={t.title} data-reveal>
+                <span className="tl-when">{t.when}</span>
+                <div><h3>{t.title}</h3><p>{t.text}</p></div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -489,46 +310,30 @@ export default function Home() {
         <div className="shell">
           <SectionLabel number="06">LET&apos;S CONNECT</SectionLabel>
           <div className="contact-main">
-            <div>
-              <span className="contact-kicker">
-                <i /> OPEN TO INTERNSHIP OPPORTUNITIES
-              </span>
-              <h2>
-                Let&apos;s build
-                <br />
-                <em>what&apos;s next.</em>
-              </h2>
-            </div>
-            <a
-              className="contact-arrow"
-              href={email}
-              aria-label="Email Abdullah Fareed"
-            >
-              ↗
+            <h2 data-split>Let&apos;s build something <em>intelligent.</em></h2>
+            <a className="contact-orb" href={email} data-magnetic aria-label="Email Abdullah Fareed">
+              <span>Say hello</span><b>↗</b>
             </a>
           </div>
-          <div className="contact-bottom">
-            <p>
-              Have an opportunity, a project, or an idea worth discussing?
-              I&apos;d love to hear from you.
-            </p>
-            <a href={email}>
-              abdullahfareedssuet@gmail.com <Arrow diagonal />
-            </a>
+          <div className="contact-bottom" data-reveal>
+            <p>Hiring for a Junior AI Engineer role, or have an agent worth building? I&apos;d love to hear from you.</p>
+            <div className="contact-links">
+              <a href={email}>{identity.email} <Arrow diagonal /></a>
+              <a href={identity.linkedin} target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a>
+              <a href={identity.github} target="_blank" rel="noreferrer">GitHub <Arrow diagonal /></a>
+              <a href={identity.resume} download>Download résumé <Arrow diagonal /></a>
+            </div>
           </div>
         </div>
       </section>
 
       <footer className="footer">
         <div className="shell footer-inner">
-          <a href="#top" className="footer-logo">
-            AF<span>.</span>
-          </a>
+          <a href="#top" className="footer-logo">AF<span>.</span></a>
           <span>ABDULLAH FAREED © 2026</span>
           <nav className="footer-links" aria-label="Footer navigation">
-            <a href={linkedin} target="_blank" rel="noreferrer">
-              LINKEDIN ↗
-            </a>
+            <a href={identity.linkedin} target="_blank" rel="noreferrer">LINKEDIN ↗</a>
+            <a href={identity.github} target="_blank" rel="noreferrer">GITHUB ↗</a>
             <a href={email}>EMAIL ↗</a>
             <a href="#top">BACK TO TOP ↑</a>
           </nav>

@@ -1,6 +1,6 @@
 # Abdullah Fareed | Portfolio
 
-A personal portfolio for Abdullah Fareed, a software engineering student and frontend developer in Karachi, Pakistan. The site presents his background, career journey, current skills, and Neighbour Alerts final-year project. It also includes a career-focused AI digital twin that answers visitor questions using verified profile facts.
+A personal portfolio for Abdullah Fareed, an AI Engineer and Software Developer in Karachi, Pakistan. The site presents his projects (Beats & Cuts, Maze Agent, Checkervia, Neighbour Alerts, Sports Arena), skills and journey, with GSAP and Lenis scroll motion. It also includes a career-focused AI digital twin that answers visitor questions using verified profile facts.
 
 **Live site:** <https://abdullahfareed.netlify.app/>
 
@@ -9,7 +9,7 @@ A personal portfolio for Abdullah Fareed, a software engineering student and fro
 - **Career story:** Education, frontend interests, and a clear path into AI engineering.
 - **Project spotlight:** Neighbour Alerts, a community safety platform currently in development.
 - **Portfolio links:** Space for future work as projects become ready to share.
-- **Digital twin:** A server-side OpenRouter integration using `openai/gpt-oss-120b`. Its answers are grounded in the career facts in `app/api/chat/route.ts`.
+- **Digital twin:** A server-side OpenRouter integration using `openai/gpt-oss-120b`. Its answers are grounded in `app/data/profile.ts`, and if the LLM call fails it answers from the same data via `app/lib/fallbackBot.ts`.
 - **Responsive design:** A custom visual style built with Next.js, React, TypeScript, and CSS.
 
 The content was prepared from Abdullah's supplied LinkedIn profile. The AI assistant is an automated representation of that profile, not a live conversation with Abdullah.

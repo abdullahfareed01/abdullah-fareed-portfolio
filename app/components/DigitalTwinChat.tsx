@@ -1,13 +1,14 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { getFallbackAnswer } from "../lib/fallbackBot";
 
-type Message = { id: string; role: "user" | "assistant"; content: string };
+type Message = { id: string; role: "user" | "assistant"; content: string; fallback?: boolean };
 
 const suggestions = [
-  "What are you building right now?",
-  "Which technologies do you use?",
-  "What kind of opportunity are you looking for?",
+  "What AI agents have you built?",
+  "Tell me about Beats & Cuts",
+  "What role are you looking for?",
 ];
 
 function renderAnswer(content: string) {
@@ -21,7 +22,6 @@ export default function DigitalTwinChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const launchRef = useRef<HTMLButtonElement>(null);
@@ -66,24 +66,28 @@ export default function DigitalTwinChat() {
 
   async function sendConversation(nextMessages: Message[]) {
     setPending(true);
-    setError("");
+    const turns = nextMessages.slice(-11).map(({ role, content }) => ({ role, content }));
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 25_000);
+    let reply: Message;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: nextMessages.slice(-11).map(({ role, content }) => ({ role, content })),
-        }),
+        body: JSON.stringify({ messages: turns }),
+        signal: controller.signal,
       });
-      const data: { answer?: string; error?: string } = await response.json();
-      if (!response.ok || !data.answer) throw new Error(data.error || "Something went wrong. Please try again.");
-      const answer = data.answer;
-      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", content: answer }]);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+      const data: { answer?: string; source?: string } = await response.json();
+      if (!response.ok || !data.answer) throw new Error("bad response");
+      reply = { id: crypto.randomUUID(), role: "assistant", content: data.answer, fallback: data.source === "fallback" };
+    } catch {
+      // Offline, timeout or server trouble: still answer from the hardcoded profile.
+      reply = { id: crypto.randomUUID(), role: "assistant", content: getFallbackAnswer(turns), fallback: true };
     } finally {
-      setPending(false);
+      window.clearTimeout(timer);
     }
+    setMessages((current) => [...current, reply]);
+    setPending(false);
   }
 
   function send(text: string) {
@@ -123,7 +127,7 @@ export default function DigitalTwinChat() {
               <div className="twin-heading"><span>ABDULLAH FAREED / AI PROFILE</span><h2 id="twin-title">Digital twin <i>● ONLINE</i></h2></div>
               <button className="twin-close" type="button" onClick={() => setOpen(false)} aria-label="Close chat">×</button>
             </header>
-            <p id="twin-description" className="sr-only">An AI profile based on Abdullah Fareed&apos;s LinkedIn information. For direct contact, email Abdullah.</p>
+            <p id="twin-description" className="sr-only">An AI profile based on Abdullah Fareed&apos;s résumé. For direct contact, email Abdullah.</p>
 
             <div className="twin-conversation" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation">
               {messages.length === 0 && (
@@ -131,7 +135,7 @@ export default function DigitalTwinChat() {
                   <span className="twin-welcome-index">01 / A CONVERSATION WITH MY AI PROFILE</span>
                   <div className="twin-welcome-mark">AF<span>.</span></div>
                   <h3>Curious about<br /><em>my journey?</em></h3>
-                  <p>Ask about my skills, education, Neighbour Alerts, or what I&apos;m looking to do next.</p>
+                  <p>Ask about my AI agents, my projects, my skills, or the role I&apos;m looking for.</p>
                   <div className="twin-suggestions" aria-label="Suggested questions">
                     {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => send(suggestion)} disabled={pending}>{suggestion}<span aria-hidden="true">↗</span></button>)}
                   </div>
@@ -141,23 +145,22 @@ export default function DigitalTwinChat() {
               {messages.map((message) => (
                 <div key={message.id} className={`twin-message twin-message-${message.role}`}>
                   {message.role === "assistant" && <span className="twin-message-avatar" aria-hidden="true">AF<span>.</span></span>}
-                  <div className="twin-message-content"><span className="twin-message-label">{message.role === "user" ? "YOU" : "DIGITAL TWIN"}</span><p>{message.role === "assistant" ? renderAnswer(message.content) : message.content}</p></div>
+                  <div className="twin-message-content"><span className="twin-message-label">{message.role === "user" ? "YOU" : "DIGITAL TWIN"}{message.fallback && <em className="twin-quick"> · QUICK ANSWER MODE</em>}</span><p>{message.role === "assistant" ? renderAnswer(message.content) : message.content}</p></div>
                 </div>
               ))}
 
               {pending && <div className="twin-message twin-message-assistant"><span className="twin-message-avatar" aria-hidden="true">AF<span>.</span></span><div className="twin-message-content"><span className="twin-message-label">DIGITAL TWIN</span><div className="twin-typing" aria-label="Thinking"><span /><span /><span /></div></div></div>}
-              {error && <div className="twin-error" role="alert"><span>{error}</span><button type="button" onClick={() => void sendConversation(messages)} disabled={pending}>Retry ↗</button></div>}
               <div ref={endRef} />
             </div>
 
             <div className="twin-compose">
-              {messages.length > 0 && <button type="button" className="twin-new-chat" onClick={() => { setMessages([]); setError(""); }} disabled={pending}>↺ Start a new chat</button>}
+              {messages.length > 0 && <button type="button" className="twin-new-chat" onClick={() => setMessages([])} disabled={pending}>↺ Start a new chat</button>}
               <form onSubmit={onSubmit}>
                 <label className="sr-only" htmlFor="twin-input">Ask about Abdullah&apos;s career</label>
                 <textarea id="twin-input" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown} placeholder="Ask me anything about my career..." rows={2} maxLength={700} disabled={pending} />
                 <button type="submit" disabled={pending || !draft.trim()} aria-label="Send message">↗</button>
               </form>
-              <div className="twin-compose-note"><span>AI PROFILE BASED ON ABDULLAH&apos;S LINKEDIN</span><a href="mailto:abdullahfareedssuet@gmail.com">TALK TO ABDULLAH ↗</a></div>
+              <div className="twin-compose-note"><span>AI PROFILE BASED ON ABDULLAH&apos;S RÉSUMÉ</span><a href="mailto:abdullahfareedssuet@gmail.com">TALK TO ABDULLAH ↗</a></div>
             </div>
           </section>
         </div>

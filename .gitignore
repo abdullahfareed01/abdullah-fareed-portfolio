@@ -1,0 +1,11 @@
+.env
+node_modules
+.next
+out
+*.log
+
+review.md
+
+# Local Netlify folder
+.netlify
+tsconfig.tsbuildinfo
