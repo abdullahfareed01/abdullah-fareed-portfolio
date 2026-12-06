@@ -239,6 +239,45 @@ export default function Motion() {
         qa(".loop-step, .loop-node, .term-line").forEach((n) => n.classList.add("on"));
       });
 
+      /* ---------- courses: rows rise in, bar + counter run to 100, "Completed" reveals ---------- */
+      const courseRows = qa(".course");
+      const buildCourse = (row: HTMLElement, tl: gsap.core.Timeline, at: number) => {
+        const chars = splitDOM(row.querySelector<HTMLElement>(".course-title")!);
+        const pct = row.querySelector<HTMLElement>(".course-pct")!;
+        const n = { v: 0 };
+        // row rises in, then the title lights up while the bar and counter run to 100
+        tl.fromTo(row.querySelectorAll(".course-body, .course-meter"), { y: 60, opacity: 0 }, { y: 0, opacity: 1, ease: "power2.out", duration: 0.22, stagger: 0.04 }, at)
+          .fromTo(chars, { opacity: 0.13 }, { opacity: 1, ease: "none", duration: 0.1, stagger: 0.45 / chars.length }, at + 0.1)
+          .fromTo(row.querySelector(".course-detail"), { opacity: 0.25 }, { opacity: 1, ease: "none", duration: 0.3 }, at + 0.4)
+          .fromTo(row.querySelector(".course-bar"), { scaleX: 0 }, { scaleX: 1, ease: "power2.out", duration: 0.3 }, at)
+          .fromTo(n, { v: 0 }, { v: 100, ease: "none", duration: 0.7, onUpdate: () => { pct.textContent = String(Math.round(n.v)); } }, at + 0.1)
+          // at 100 the number turns acid and "Completed" slides up out of its mask
+          .fromTo(row.querySelector(".course-num"), { color: "#ecebe4" }, { color: "#c6f432", ease: "none", duration: 0.06 }, at + 0.8)
+          .fromTo(row.querySelector(".course-done span"), { yPercent: 110 }, { yPercent: 0, ease: "power3.out", duration: 0.15 }, at + 0.8);
+      };
+      mm.add("(min-width: 901px)", () => {
+        const pin = q(".courses-pin");
+        if (!pin || !courseRows.length) return;
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: pin,
+            pin: true,
+            scrub: 0.6,
+            start: () => (pin.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
+            end: () => "+=" + Math.round(window.innerHeight * 1.7),
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+          },
+        });
+        courseRows.forEach((r, i) => buildCourse(r, tl, i));
+      });
+      mm.add("(max-width: 900px)", () => {
+        courseRows.forEach((r) => {
+          const tl = gsap.timeline({ scrollTrigger: { trigger: r, start: "top 85%", end: "bottom 55%", scrub: 0.6 } });
+          buildCourse(r, tl, 0);
+        });
+      });
+
       /* ---------- timeline line draw ---------- */
       const fill = q(".tl-fill");
       if (fill) {

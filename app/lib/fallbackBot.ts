@@ -1,4 +1,4 @@
-import { identity, learning, projects, skillGroups, type Project } from "../data/profile";
+import { courses, identity, projects, skillGroups, type Project } from "../data/profile";
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
@@ -41,7 +41,7 @@ const intents: Intent[] = [
     name: "ai",
     test: (t) => (has(t, ["ai", "llm", "llms", "agent", "agents", "openrouter", "prompt", "prompting", "tool calling", "machine learning", "ml", "gpt", "chatbot", "claude"]) ? 3 : 0),
     answer: () =>
-      `Abdullah builds LLM-powered apps and autonomous agents. Maze Agent is a tool-calling agent with an observe, decide, act, evaluate loop and backtracking; Checkervia uses LLM commentary; Beats & Cuts ships a dedicated AI chatbot via OpenRouter. He also studies agent orchestration through Edward Donner's Claude Code and coding-agents course.`,
+      `Abdullah builds LLM-powered apps and autonomous agents. Maze Agent is a tool-calling agent with an observe, decide, act, evaluate loop and backtracking; Checkervia uses LLM commentary; Beats & Cuts ships a dedicated AI chatbot via OpenRouter. He also completed two Ed Donner courses on Claude Code and agents, and on LLM engineering, RAG and QLoRA.`,
   },
   {
     name: "skills",
@@ -87,7 +87,7 @@ const intents: Intent[] = [
   {
     name: "learning",
     test: (t) => (has(t, ["learning", "course", "learn", "learning now", "edward", "donner", "upskill", "studying"]) ? 3 : 0),
-    answer: () => `He's taking "${learning.title}" by ${learning.by}: ${learning.detail}`,
+    answer: () => `He completed ${courses.length} Udemy courses by Ed Donner, a top-rated instructor: ${courses.map((c) => `"${c.title}" (${c.detail})`).join(" and ")}`,
   },
   {
     name: "thanks",

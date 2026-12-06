@@ -110,11 +110,18 @@ export const projects: Project[] = [
   },
 ];
 
-export const learning = {
-  title: "AI Coder: Complete Claude Code and Coding Agents Course",
-  by: "Edward Donner",
-  detail: "Hands-on study of AI agents, sub-agents, tool use, coding workflows and agent orchestration.",
-};
+export const courses = [
+  {
+    title: "AI Coder: Complete Claude Code and Coding Agents Course",
+    by: "Ed Donner",
+    detail: "Hands-on study of AI agents, sub-agents, tool use, coding workflows and agent orchestration.",
+  },
+  {
+    title: "AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents",
+    by: "Ed Donner",
+    detail: "LLM engineering, retrieval-augmented generation, QLoRA fine-tuning and agents.",
+  },
+];
 
 export const timeline = [
   { when: "Oct 2022", title: "Software Engineering at SSUET", text: "Started the BS in Software Engineering in Karachi, building the engineering foundation." },
@@ -136,7 +143,7 @@ export function profileForPrompt(): string {
       (p) =>
         `- Project "${p.name}" (${p.kind}): ${p.tagline} Stack: ${p.stack.join(", ")}. ${p.points.join(" ")}${p.link ? ` Link: ${p.link.href}` : " No public link."}`,
     ),
-    `- Learning: ${learning.title} by ${learning.by}. ${learning.detail}`,
+    `- Completed Udemy courses by Ed Donner (a top-rated Udemy instructor): ${courses.map((c) => `${c.title} (${c.detail})`).join("; ")}.`,
     `- Contact: ${identity.email}, LinkedIn ${identity.linkedin}, GitHub ${identity.github}.`,
     "- His resume lists no paid employment history, awards, clients or certifications. Do not invent any. He uses React and Next.js as tools to ship AI products; his focus is AI engineering, not pure frontend work.",
   ];

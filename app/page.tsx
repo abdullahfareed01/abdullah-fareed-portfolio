@@ -4,7 +4,7 @@ import Motion from "./components/Motion";
 import Cursor from "./components/Cursor";
 import Preloader from "./components/Preloader";
 import NeuralField from "./components/NeuralField";
-import { identity, learning, projects, skillGroups, timeline, type Project } from "./data/profile";
+import { courses, identity, projects, skillGroups, timeline, type Project } from "./data/profile";
 
 const email = `mailto:${identity.email}`;
 
@@ -288,15 +288,40 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <p className="stack-note" data-reveal>
-            Currently studying: <strong>{learning.title}</strong> by {learning.by}. {learning.detail}
-          </p>
+        </div>
+      </section>
+
+      <section id="courses" className="courses" aria-labelledby="courses-title">
+        {/* Pin the full-width wrapper, not .shell: pinning drops the shell's auto margins. */}
+        <div className="courses-pin">
+          <div className="shell courses-inner">
+          <div className="courses-head">
+            <SectionLabel number="05">TRAINING</SectionLabel>
+            <h2 id="courses-title" data-split>Trained by <em>Ed Donner.</em></h2>
+            <p>Two Udemy courses, both finished, from the platform&apos;s top-rated AI instructor.</p>
+          </div>
+          <div className="courses-list">
+            {courses.map((c) => (
+              <article className="course" key={c.title}>
+                <i className="course-bar" aria-hidden="true" />
+                <div className="course-body">
+                  <h3 className="course-title">{c.title}</h3>
+                  <p className="course-detail">{c.detail}</p>
+                </div>
+                <div className="course-meter" aria-hidden="true">
+                  <div className="course-num"><b className="course-pct">100</b><i>%</i></div>
+                  <span className="course-done"><span>Completed</span></span>
+                </div>
+              </article>
+            ))}
+          </div>
+          </div>
         </div>
       </section>
 
       <section id="journey" className="journey section-pad">
         <div className="shell">
-          <SectionLabel number="05">THE JOURNEY</SectionLabel>
+          <SectionLabel number="06">THE JOURNEY</SectionLabel>
           <h2 data-split>Always in <em>motion.</em></h2>
           <div className="timeline">
             <span className="tl-line" aria-hidden="true"><i className="tl-fill" /></span>
@@ -312,7 +337,7 @@ export default function Home() {
 
       <section id="contact" className="contact section-pad">
         <div className="shell">
-          <SectionLabel number="06">LET&apos;S CONNECT</SectionLabel>
+          <SectionLabel number="07">LET&apos;S CONNECT</SectionLabel>
           <div className="contact-main">
             <h2 data-split>Let&apos;s build something <em>intelligent.</em></h2>
             <a className="contact-orb" href={email} data-magnetic aria-label="Email Abdullah Fareed">
