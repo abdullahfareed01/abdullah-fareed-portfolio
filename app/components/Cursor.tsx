@@ -60,6 +60,22 @@ export default function Cursor() {
         });
       }
     };
+    // Over the acid-green contact section the green cursor vanishes, so switch it to black
+    // (except on the black orb, where green stays readable).
+    let lastX = -1;
+    let lastY = -1;
+    const syncTone = () => {
+      if (lastX < 0) return;
+      const el = document.elementFromPoint(lastX, lastY);
+      const onAcid = !!el?.closest(".contact") && !el.closest(".contact-orb");
+      dot.classList.toggle("on-acid", onAcid);
+      ring.classList.toggle("on-acid", onAcid);
+    };
+    const track = (e: MouseEvent) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      syncTone();
+    };
     const onLeave = () => {
       shown = false;
       gsap.to([dot, ring], { opacity: 0, duration: 0.2 });
@@ -68,12 +84,16 @@ export default function Cursor() {
     const onUp = () => ring.classList.remove("is-down");
 
     window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", track);
+    window.addEventListener("scroll", syncTone, { passive: true });
     document.addEventListener("mouseleave", onLeave);
     window.addEventListener("mousedown", onDown);
     window.addEventListener("mouseup", onUp);
     return () => {
       root.classList.remove("has-cursor");
       window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mousemove", track);
+      window.removeEventListener("scroll", syncTone);
       document.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("mouseup", onUp);

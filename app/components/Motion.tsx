@@ -177,7 +177,9 @@ export default function Motion() {
               trigger: wrap,
               pin: true,
               scrub: 0.7,
-              start: "top top",
+              // If the section is taller than the screen, let it scroll until its
+              // bottom (project buttons) is visible before pinning.
+              start: () => (wrap.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
               end: () => "+=" + dist(),
               invalidateOnRefresh: true,
               anticipatePin: 1,
@@ -210,14 +212,23 @@ export default function Motion() {
             });
             lines.forEach((l) => l.classList.toggle("on", Number(l.dataset.step) <= idx));
           };
+          const ring = q<SVGCircleElement>(".ring-progress");
+          const counter = q(".loop-counter b");
           setStep(0);
           ScrollTrigger.create({
             trigger: loopPin,
             pin: true,
-            start: "top top",
-            end: "+=2200",
+            start: () => (loopPin.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
+            end: () => "+=" + Math.round(window.innerHeight * 1.6),
+            invalidateOnRefresh: true,
             scrub: true,
-            onUpdate: (self) => setStep(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))),
+            onUpdate: (self) => {
+              const p = self.progress;
+              const idx = Math.min(steps.length - 1, Math.floor(p * steps.length));
+              setStep(idx);
+              if (ring) ring.style.strokeDashoffset = String(1 - p);
+              if (counter) counter.textContent = String(idx + 1).padStart(2, "0");
+            },
           });
         }
         return () => {
@@ -263,6 +274,8 @@ export default function Motion() {
       window.removeEventListener("load", onResize);
       mm.revert();
       ctx.revert();
+      // Reset split characters fully so a re-run (strict mode / Fast Refresh) starts clean.
+      gsap.set(".c", { clearProps: "transform,opacity" });
       gsap.ticker.remove(tick);
       lenis.destroy();
       root.classList.remove("motion-ok");

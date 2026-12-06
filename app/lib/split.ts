@@ -4,6 +4,11 @@
  * Words are overflow-masked via CSS (.w) so characters can slide up out of a mask.
  */
 export function splitDOM(root: HTMLElement): HTMLElement[] {
+  // Already split (React strict mode / Fast Refresh re-runs effects): reuse the
+  // existing characters instead of nesting new ones inside them.
+  if (root.dataset.splitDone) return Array.from(root.querySelectorAll<HTMLElement>(".c"));
+  root.dataset.splitDone = "1";
+
   const chars: HTMLElement[] = [];
   root.setAttribute("aria-label", (root.textContent ?? "").replace(/\s+/g, " ").trim());
 

@@ -251,10 +251,14 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+            <div className="loop-meta" aria-hidden="true">
+              <span className="loop-counter"><b>01</b> / 04</span>
+              <span className="work-hint">SCROLL ↓</span>
+            </div>
           </div>
           <div className="loop-right" aria-hidden="true">
             <div className="loop-diagram">
-              <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" className="ring-a" /><circle cx="100" cy="100" r="58" className="ring-b" /></svg>
+              <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" className="ring-a" /><circle cx="100" cy="100" r="58" className="ring-b" /><circle cx="100" cy="100" r="82" className="ring-progress" pathLength={1} /></svg>
               <span className="loop-core">AF<i>.</i></span>
               {["Observe", "Decide", "Act", "Evaluate"].map((n, i) => (
                 <span key={n} className={`loop-node n${i}`}>{n}</span>
