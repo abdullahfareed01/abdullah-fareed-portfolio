@@ -9,3 +9,8 @@ review.md
 # Local Netlify folder
 .netlify
 tsconfig.tsbuildinfo
+
+# Local environment values (never commit credentials)
+.env
+.env.*
+!.env.example
